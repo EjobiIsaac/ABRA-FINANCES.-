@@ -71,14 +71,40 @@ th{background:#0f172a;color:white}.stat{display:grid;grid-template-columns:1fr 1
 <input id="bizName" placeholder="Business Name"><input id="bizPhone" placeholder="Business Phone">
 <input id="bizLoc" placeholder="Business Location"><input id="bizCurr" placeholder="Currency e.g. UGX">
 </div><button class="btn green" onclick="saveSettings()">💾 Save Settings</button></div>
+<!-- UPGRADE 2: LICENSE CARD -->
+<div class="card"><h3>🔑 License</h3>
+<p id="licInfo">Checking license...</p>
+<p>Machine ID: <b id="licMid">...</b><br><small>Send this ID to SAVVY SOFT to buy a key</small></p>
+<input id="licKey" placeholder="Enter Forever Key">
+<button class="btn green" onclick="activateLic()">Activate Forever Key</button>
+</div>
 <div class="card"><h3>About ABRA</h3><p>ABRA FINANCES v4.1 — Built by SAVVY SOFT<br>14-day trial • Offline • Excel Import/Export<br>Machine ID is used for license activation.</p>
-<button class="btn purple" onclick="alert('Contact SAVVY SOFT to buy full license')">🔑 Buy Full License</button></div></div>
+<button class="btn purple" onclick="show('settings',document.querySelectorAll('.tabs button')[4]);document.getElementById('licKey').focus()">🔑 Buy Full License</button></div></div>
 <script>
 function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
 async function api(obj){let r=await window.abra.call(JSON.stringify(obj));return JSON.parse(r)}
 let CLIENTS=[],LOANS=[],CASH=[];
-async function loadAll(){let c=await api({action:"get_clients"});CLIENTS=c.clients||[];let l=await api({action:"get_loans"});LOANS=l.loans||[];let cb=await api({action:"get_cashbook"});CASH=cb.cashbook||[];renderAll()}
+async function loadAll(){let c=await api({action:"get_clients"});CLIENTS=c.clients||[];let l=await api({action:"get_loans"});LOANS=l.loans||[];let cb=await api({action:"get_cashbook"});CASH=cb.cashbook||[];renderAll();loadLic()}
 function renderAll(){renderClients();renderLoans();renderCash();let lent=LOANS.reduce((a,x)=>a+Number(x.total||0),0);let paid=LOANS.reduce((a,x)=>a+Number(x.paid||0),0);document.getElementById('sLent').innerText=lent.toLocaleString();document.getElementById('sPaid').innerText=paid.toLocaleString();document.getElementById('sBal').innerText=(lent-paid).toLocaleString();document.getElementById('sClients').innerText=CLIENTS.length;let rc=document.getElementById('recentLoans');rc.innerHTML=LOANS.slice(0,5).map(x=>`<div>${x.client_name} - ${Number(x.total).toLocaleString()} - Bal ${Number(x.balance).toLocaleString()}</div>`).join('')||'No loans yet';let lc=document.getElementById('lClient');lc.innerHTML=CLIENTS.map(x=>`<option value="${x.id}">${x.name} - ${x.phone}</option>`).join('');let pl=document.getElementById('pLoan');pl.innerHTML=LOANS.map(x=>`<option value="${x.id}">${x.client_name} - Bal ${Number(x.balance).toLocaleString()}</option>`).join('')}
+// --- UPGRADE 2: License functions ---
+async function loadLic(){
+  try{
+    let r=await api({action:"get_license"});
+    if(r.ok){
+      document.getElementById('licMid').innerText=r.machine_id||'...';
+      let txt=r.status==='licensed'?'✅ Licensed Forever':r.status==='tampered'?'🔒 Locked - Date Tampered':r.status==='expired'?'⏰ Trial Expired':'Trial - '+r.days_left+' days left';
+      document.getElementById('licInfo').innerText=txt;
+      document.getElementById('lic').innerText=r.status==='licensed'?'✅ Licensed Forever':txt;
+    }
+  }catch(e){}
+}
+async function activateLic(){
+  let k=document.getElementById('licKey').value;
+  if(!k) return alert('Enter key');
+  let r=await api({action:"activate_license",key:k});
+  alert(r.ok?'ABRA Activated Forever! Thank you.':'Wrong Key - check Machine ID');
+  loadLic();
+}
 function renderClients(){let q=(document.getElementById('searchClient').value||'').toLowerCase();let f=CLIENTS.filter(x=>(x.name||'').toLowerCase().includes(q));document.getElementById('clientTable').innerHTML=f.map(x=>`<tr><td>${x.name}</td><td>${x.phone||''}</td><td>${x.location||''}</td><td>${x.business||''}</td><td><button onclick="giveTo(${x.id})">Give Loan</button></td></tr>`).join('')}
 function giveTo(id){document.getElementById('lClient').value=id;show('loans',document.querySelectorAll('.tabs button')[2])}function calcLoan(){let p=Number(document.getElementById('lPrincipal').value||0);let r=Number(document.getElementById('lInterest').value||0);let intr=p*r/100;document.getElementById('calcInt').innerText=intr.toLocaleString();document.getElementById('calcTotal').innerText=(p+intr).toLocaleString()}
 function renderLoans(){document.getElementById('loanTable').innerHTML=LOANS.map(x=>`<tr><td>${x.client_name}</td><td>${Number(x.principal).toLocaleString()}</td><td>${Number(x.total).toLocaleString()}</td><td>${Number(x.paid).toLocaleString()}</td><td>${Number(x.balance).toLocaleString()}</td><td>${x.plan}</td><td><button onclick="quickPay(${x.id},'${x.client_name}')">Pay</button></td></tr>`).join('')}
