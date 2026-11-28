@@ -10,7 +10,12 @@ DB_PATH = BASE_DIR / "data.db"
 BACKUP_DIR = BASE_DIR / "backups"
 LICENSE_FILE = BASE_DIR / "license.json"
 
-SAVVY_SECRET = os.environ.get("SAVVY_SECRET", "CHANGE-ME-ON-PC")
+# --- NO SECRET IN THIS FILE ANYMORE ---
+# SECRET lives ONLY in:
+# 1. GitHub Secrets (name: ABRA_SECRET) - for building the EXE
+# 2. Your private keygen.py on YOUR PC only - for making keys
+# license_manager.py reads it with: os.environ.get("ABRA_SECRET")
+# Never put the real secret here, or in any file you push to GitHub.
 
 def ensure_dirs():
     BASE_DIR.mkdir(parents=True, exist_ok=True)
