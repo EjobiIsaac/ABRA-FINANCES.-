@@ -1,0 +1,31 @@
+# --- ABRA - Never push these to GitHub ---
+
+# Your private key maker - ONLY on your PC
+keygen.py
+my_secret.txt
+secret.txt
+*.key
+
+# Customer data - never push
+ABRA_DATA/
+Documents/ABRA/
+*.db
+*.sqlite
+*.sqlite3
+backups/
+license.json
+.seal.dat
+
+# Python junk
+__pycache__/
+*.pyc
+*.pyo
+build/
+dist/
+*.spec
+venv/
+.env
+
+# OS junk
+.DS_Store
+Thumbs.db
