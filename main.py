@@ -69,6 +69,16 @@ class Bridge(QObject):
                 conn.commit()
                 return json.dumps({"ok": True})
 
+            # --- UPGRADE 2: License actions for Settings > License card ---
+            if action == "get_license":
+                conn.close()
+                return json.dumps({"ok": True, **check_license()})
+
+            if action == "activate_license":
+                conn.close()
+                ok = activate_key(data.get("key", ""))
+                return json.dumps({"ok": ok})
+
             if action == "import_excel":
                 conn.close()
                 return json.dumps(import_clients_from_excel(data.get("path")))
@@ -94,6 +104,8 @@ class LicenseDialog(QDialog):
         layout = QVBoxLayout()
         if lic["status"] == "trial":
             layout.addWidget(QLabel(f"ABRA FINANCES - Trial\n\nYou have {lic['days_left']} days left.\n\nMachine ID: {lic['machine_id']}\n\nSend this Machine ID to SAVVY SOFT to buy a key."))
+        elif lic["status"] == "tampered":
+            layout.addWidget(QLabel(f"ABRA LOCKED - DATE TAMPERING\n\n{lic.get('message','Date changed backwards.')}\n\nMachine ID: {lic['machine_id']}\n\nContact SAVVY SOFT to unlock."))
         else:
             layout.addWidget(QLabel(f"TRIAL EXPIRED\n\nMachine ID: {lic['machine_id']}\n\nEnter your license key to continue:"))
         self.key_input = QLineEdit()
@@ -135,13 +147,13 @@ if __name__ == "__main__":
     init_db()
     app = QApplication(sys.argv)
     lic = check_license()
-    if lic["status"] == "expired":
+    # --- UPGRADE 1: SILENT TRIAL ---
+    # Trial + Licensed = open straight, NO popup
+    # Only Expired / Tampered = show lock dialog
+    if lic["status"] in ("expired", "tampered"):
         dlg = LicenseDialog(lic)
         if dlg.exec() != QDialog.Accepted:
             sys.exit(0)
-    elif lic["status"] == "trial":
-        dlg = LicenseDialog(lic)
-        dlg.exec()
     win = MainWindow()
     win.show()
     sys.exit(app.exec())
