@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>ABRA FINANCES</title>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ABRA FINANCES</title>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:white}
 .top{background:#1e293b;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
 .top b{font-size:22px;color:#22c55e}.top span{font-size:13px;color:#cbd5e1}
-.tabs{display:flex;gap:8px;padding:12px 16px;background:#020617}
+.tabs{display:flex;gap:8px;padding:12px 16px;background:#020617;flex-wrap:wrap}
 .tabs button{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-weight:700;background:#334155;color:white}
 .tabs button.active{background:#22c55e;color:black}
 .page{display:none;padding:16px}.page.active{display:block}
@@ -12,112 +16,322 @@
 input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:white}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{padding:11px 16px;border:none;border-radius:8px;font-weight:700;cursor:pointer}
-.green{background:#22c55e}.blue{background:#0ea5e9;color:white}.purple{background:#7c3aed;color:white}.orange{background:#f59e0b}
+.green{background:#22c55e;color:black}.blue{background:#0ea5e9;color:white}.purple{background:#7c3aed;color:white}.orange{background:#f59e0b;color:black}
 table{width:100%;border-collapse:collapse;background:white;color:black;border-radius:10px;overflow:hidden}
 th,td{padding:9px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:13px}
-th{background:#0f172a;color:white}.stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+th{background:#0f172a;color:white}.stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
 .stat div{background:#1e293b;padding:14px;border-radius:12px;text-align:center}
 .stat b{font-size:22px;color:#22c55e}
 @media(max-width:700px){.grid,.stat{grid-template-columns:1fr}}
-</style></head><body>
-<div class="top"><div><b>ABRA 💰 FINANCES</b><br><span>SAVVY SOFT • Loans • Clients • Cashbook</span></div><span id="lic">Trial • 14 days</span></div>
+</style>
+</head>
+<body>
+<div class="top">
+  <div><b>ABRA 💰 FINANCES</b><br><span>SAVVY SOFT • Loans • Clients • Cashbook</span></div>
+  <span id="lic">Trial • 14 days</span>
+</div>
+
 <div class="tabs">
-<button class="active" onclick="show('dash',this)">📊 Dashboard</button>
-<button onclick="show('clients',this)">👥 Clients</button>
-<button onclick="show('loans',this)">💰 Loans</button>
-<button onclick="show('cash',this)">🧾 Cashbook</button>
-<button onclick="show('settings',this)">⚙️ Settings</button>
+  <button class="active" onclick="show('dash',this)">📊 Dashboard</button>
+  <button onclick="show('clients',this)">👥 Clients</button>
+  <button onclick="show('loans',this)">💰 Loans</button>
+  <button onclick="show('cash',this)">🧾 Cashbook</button>
+  <button onclick="show('settings',this)">⚙️ Settings</button>
 </div>
-<!-- EXCEL BUTTONS -->
-<div style="padding:0 16px;display:flex;gap:8px;flex-wrap:wrap;">
-<button class="btn blue" onclick="downloadTemplate()">📥 Download Excel Template</button>
-<button class="btn green" onclick="importExcel()">📤 Import Clients from Excel</button>
-<button class="btn purple" onclick="exportExcel()">📊 Export All to Excel</button>
+
+<div style="padding:10px 16px 0 16px;display:flex;gap:8px;flex-wrap:wrap;">
+  <button class="btn blue" onclick="downloadTemplate()">📥 Download Excel Template</button>
+  <button class="btn green" onclick="importExcel()">📤 Import Clients from Excel</button>
+  <button class="btn purple" onclick="exportExcel()">📊 Export All to Excel</button>
+  <button class="btn orange" onclick="backupDatabase()">🗄️ Backup Database</button>
 </div>
-<div id="dash" class="page active"><div class="stat">
-<div><small>Total Lent</small><br><b id="sLent">0</b></div>
-<div><small>Total Collected</small><br><b id="sPaid">0</b></div>
-<div><small>Outstanding</small><br><b id="sBal">0</b></div>
-<div><small>Clients</small><br><b id="sClients">0</b></div>
-</div><div class="card"><h3>Quick Actions</h3>
-<button class="btn green" onclick="show('clients',document.querySelectorAll('.tabs button')[1])">+ Add Client</button>
-<button class="btn blue" onclick="show('loans',document.querySelectorAll('.tabs button')[2])">+ Give Loan</button>
-<button class="btn orange" onclick="show('cash',document.querySelectorAll('.tabs button')[3])">+ Record Payment</button>
-</div><div class="card"><h3>Recent Loans</h3><div id="recentLoans">No loans yet</div></div></div><div id="clients" class="page"><div class="card"><h3>+ Add New Client</h3><div class="grid">
-<input id="cName" placeholder="Full Name *"><input id="cPhone" placeholder="Phone *">
-<input id="cId" placeholder="ID No / NIN"><input id="cLoc" placeholder="Location">
-<input id="cBiz" placeholder="Business"><input id="cGuar" placeholder="Guarantor Name">
-<input id="cGPhone" placeholder="Guarantor Phone"><input id="cNext" placeholder="Next of Kin">
-</div><textarea id="cNotes" placeholder="Notes"></textarea>
-<button class="btn green" onclick="saveClient()">💾 Save Client</button></div>
-<div class="card"><h3>All Clients</h3><input id="searchClient" placeholder="Search client..." oninput="renderClients()">
-<div style="overflow:auto"><table><thead><tr><th>Name</th><th>Phone</th><th>Location</th><th>Business</th><th>Action</th></tr></thead><tbody id="clientTable"></tbody></table></div></div></div>
-<div id="loans" class="page"><div class="card"><h3>+ Give New Loan</h3><div class="grid">
-<select id="lClient"></select><input id="lPrincipal" type="number" placeholder="Principal e.g. 500000" oninput="calcLoan()">
-<select id="lPlan" onchange="calcLoan()"><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="daily">Daily</option></select>
-<input id="lDuration" type="number" value="4" placeholder="Duration" oninput="calcLoan()">
-<input id="lInterest" type="number" value="10" placeholder="Interest % " oninput="calcLoan()">
-<input id="lPenalty" type="number" value="5" placeholder="Penalty %"><input id="lCollateral" placeholder="Collateral">
-<input id="lDate" type="date"><input id="lDue" type="date">
-</div><div class="card" style="background:#020617"><b>Interest: </b><span id="calcInt">0</span> | <b>Total to Pay: </b><span id="calcTotal">0</span></div>
-<button class="btn blue" onclick="saveLoan()">💰 Give Loan & Print Receipt</button></div>
-<div class="card"><h3>All Loans</h3><div style="overflow:auto"><table><thead><tr><th>Client</th><th>Principal</th><th>Total</th><th>Paid</th><th>Balance</th><th>Plan</th><th>Pay</th></tr></thead><tbody id="loanTable"></tbody></table></div></div></div><div id="cash" class="page"><div class="card"><h3>+ Record Payment</h3><div class="grid">
-<select id="pLoan"></select><input id="pAmount" type="number" placeholder="Amount Paid">
-<select id="pMethod"><option>Cash</option><option>Mobile Money</option><option>Bank</option></select>
-<input id="pStaff" placeholder="Received By (Staff)"><input id="pNote" placeholder="Note">
-</div><button class="btn orange" onclick="addPayment()">🧾 Record Payment</button></div>
-<div class="card"><h3>Cashbook</h3><div style="overflow:auto"><table><thead><tr><th>Time</th><th>Type</th><th>Client</th><th>Method</th><th>Amount</th><th>By</th></tr></thead><tbody id="cashTable"></tbody></table></div></div></div>
-<div id="settings" class="page"><div class="card"><h3>⚙️ Business Settings</h3><div class="grid">
-<input id="bizName" placeholder="Business Name"><input id="bizPhone" placeholder="Business Phone">
-<input id="bizLoc" placeholder="Business Location"><input id="bizCurr" placeholder="Currency e.g. UGX">
-</div><button class="btn green" onclick="saveSettings()">💾 Save Settings</button></div>
-<!-- UPGRADE 2: LICENSE CARD -->
-<div class="card"><h3>🔑 License</h3>
-<p id="licInfo">Checking license...</p>
-<p>Machine ID: <b id="licMid">...</b><br><small>Send this ID to SAVVY SOFT to buy a key</small></p>
-<input id="licKey" placeholder="Enter Forever Key">
-<button class="btn green" onclick="activateLic()">Activate Forever Key</button>
+
+<div id="dash" class="page active">
+  <div class="stat">
+    <div><small>Total Lent</small><br><b id="sLent">0</b></div>
+    <div><small>Total Collected</small><br><b id="sPaid">0</b></div>
+    <div><small>Outstanding</small><br><b id="sBal">0</b></div>
+    <div><small>Clients</small><br><b id="sClients">0</b></div>
+  </div>
+  <div class="card">
+    <h3>Quick Actions</h3>
+    <button class="btn green" onclick="show('clients',document.querySelectorAll('.tabs button')[1])">+ Add Client</button>
+    <button class="btn blue" onclick="show('loans',document.querySelectorAll('.tabs button')[2])">+ Give Loan</button>
+    <button class="btn orange" onclick="show('cash',document.querySelectorAll('.tabs button')[3])">+ Record Payment</button>
+  </div>
+  <div class="card"><h3>Recent Loans</h3><div id="recentLoans">No loans yet</div></div>
 </div>
-<div class="card"><h3>About ABRA</h3><p>ABRA FINANCES v4.1 — Built by SAVVY SOFT<br>14-day trial • Offline • Excel Import/Export<br>Machine ID is used for license activation.</p>
-<button class="btn purple" onclick="show('settings',document.querySelectorAll('.tabs button')[4]);document.getElementById('licKey').focus()">🔑 Buy Full License</button></div></div>
+
+<div id="clients" class="page">
+  <div class="card">
+    <h3>+ Add New Client</h3>
+    <div class="grid">
+      <input id="cName" placeholder="Full Name *"><input id="cPhone" placeholder="Phone *">
+      <input id="cId" placeholder="ID No / NIN"><input id="cLoc" placeholder="Location">
+      <input id="cBiz" placeholder="Business"><input id="cGuar" placeholder="Guarantor Name">
+      <input id="cGPhone" placeholder="Guarantor Phone"><input id="cNext" placeholder="Next of Kin">
+    </div>
+    <textarea id="cNotes" placeholder="Notes"></textarea>
+    <button class="btn green" onclick="saveClient()">💾 Save Client</button>
+  </div>
+  <div class="card">
+    <h3>All Clients</h3>
+    <input id="searchClient" placeholder="Search client..." oninput="renderClients()">
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Location</th><th>Business</th><th>Action</th></tr></thead>
+        <tbody id="clientTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="loans" class="page">
+  <div class="card">
+    <h3>+ Give New Loan</h3>
+    <div class="grid">
+      <select id="lClient"></select>
+      <input id="lPrincipal" type="number" placeholder="Principal e.g. 500000" oninput="calcLoan()">
+      <select id="lPlan" onchange="calcLoan()"><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="daily">Daily</option></select>
+      <input id="lDuration" type="number" value="4" placeholder="Duration" oninput="calcLoan()">
+      <input id="lInterest" type="number" value="10" placeholder="Interest % " oninput="calcLoan()">
+      <input id="lPenalty" type="number" value="5" placeholder="Penalty %">
+      <input id="lCollateral" placeholder="Collateral">
+      <input id="lDate" type="date">
+      <input id="lDue" type="date">
+    </div>
+    <div class="card" style="background:#020617"><b>Interest: </b><span id="calcInt">0</span> | <b>Total to Pay: </b><span id="calcTotal">0</span></div>
+    <button class="btn blue" onclick="saveLoan()">💰 Give Loan & Print Receipt</button>
+  </div>
+  <div class="card">
+    <h3>All Loans</h3>
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>Client</th><th>Principal</th><th>Total</th><th>Paid</th><th>Balance</th><th>Plan</th><th>Pay</th></tr></thead>
+        <tbody id="loanTable"></tbody>
+      </table>
+    </div>
+  </div>
+  </div>
+  <div id="cash" class="page">
+  <div class="card">
+    <h3>+ Record Payment</h3>
+    <div class="grid">
+      <select id="pLoan"></select>
+      <input id="pAmount" type="number" placeholder="Amount Paid">
+      <select id="pMethod"><option>Cash</option><option>Mobile Money</option><option>Bank</option></select>
+      <input id="pStaff" placeholder="Received By (Staff)">
+      <input id="pNote" placeholder="Note">
+    </div>
+    <button class="btn orange" onclick="addPayment()">🧾 Record Payment</button>
+  </div>
+  <div class="card">
+    <h3>Cashbook</h3>
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>Time</th><th>Type</th><th>Client</th><th>Method</th><th>Amount</th><th>By</th></tr></thead>
+        <tbody id="cashTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="page">
+  <div class="card">
+    <h3>⚙️ Business Settings</h3>
+    <div class="grid">
+      <input id="bizName" placeholder="Business Name">
+      <input id="bizPhone" placeholder="Business Phone">
+      <input id="bizLoc" placeholder="Business Location">
+      <input id="bizCurr" placeholder="Currency e.g. UGX">
+    </div>
+    <button class="btn green" onclick="saveSettings()">💾 Save Settings</button>
+  </div>
+  <div class="card">
+    <h3>🔑 License</h3>
+    <p id="licInfo">Checking license...</p>
+    <p>Machine ID: <b id="licMid">...</b><br><small>Send this ID to SAVVY SOFT to buy a key</small></p>
+    <input id="licKey" placeholder="Enter Forever Key">
+    <button class="btn green" onclick="activateLic()">Activate Forever Key</button>
+  </div>
+  <div class="card">
+    <h3>About ABRA</h3>
+    <p>ABRA FINANCES v4.1 — Built by SAVVY SOFT<br>14-day trial • Offline • Excel Import/Export<br>Machine ID is used for license activation.</p>
+    <button class="btn purple" onclick="show('settings',document.querySelectorAll('.tabs button')[4]);document.getElementById('licKey').focus()">🔑 Buy Full License</button>
+  </div>
+</div>
+
 <script>
-function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
-async function api(obj){let r=await window.abra.call(JSON.stringify(obj));return JSON.parse(r)}
-let CLIENTS=[],LOANS=[],CASH=[];
-async function loadAll(){let c=await api({action:"get_clients"});CLIENTS=c.clients||[];let l=await api({action:"get_loans"});LOANS=l.loans||[];let cb=await api({action:"get_cashbook"});CASH=cb.cashbook||[];renderAll();loadLic()}
-function renderAll(){renderClients();renderLoans();renderCash();let lent=LOANS.reduce((a,x)=>a+Number(x.total||0),0);let paid=LOANS.reduce((a,x)=>a+Number(x.paid||0),0);document.getElementById('sLent').innerText=lent.toLocaleString();document.getElementById('sPaid').innerText=paid.toLocaleString();document.getElementById('sBal').innerText=(lent-paid).toLocaleString();document.getElementById('sClients').innerText=CLIENTS.length;let rc=document.getElementById('recentLoans');rc.innerHTML=LOANS.slice(0,5).map(x=>`<div>${x.client_name} - ${Number(x.total).toLocaleString()} - Bal ${Number(x.balance).toLocaleString()}</div>`).join('')||'No loans yet';let lc=document.getElementById('lClient');lc.innerHTML=CLIENTS.map(x=>`<option value="${x.id}">${x.name} - ${x.phone}</option>`).join('');let pl=document.getElementById('pLoan');pl.innerHTML=LOANS.map(x=>`<option value="${x.id}">${x.client_name} - Bal ${Number(x.balance).toLocaleString()}</option>`).join('')}
-// --- UPGRADE 2: License functions ---
+function show(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+
+async function api(obj){
+  if(!window.abra){ return {ok:false, error:"Bridge not ready"}; }
+  let r = await window.abra.call(JSON.stringify(obj));
+  return JSON.parse(r);
+}
+
+let CLIENTS=[], LOANS=[], CASH=[];
+
+async function loadAll(){
+  let c = await api({action:"get_clients"}); CLIENTS = c.clients || [];
+  let l = await api({action:"get_loans"}); LOANS = l.loans || [];
+  let cb = await api({action:"get_cashbook"}); CASH = cb.cashbook || [];
+  let st = await api({action:"get_settings"});
+  if(st.ok && st.settings){
+    document.getElementById('bizName').value = st.settings.bizName || '';
+    document.getElementById('bizPhone').value = st.settings.phone || '';
+    document.getElementById('bizLoc').value = st.settings.location || '';
+    document.getElementById('bizCurr').value = st.settings.currency || 'UGX';
+  }
+  renderAll();
+  loadLic();
+}
+
+function renderAll(){
+  renderClients(); renderLoans(); renderCash();
+  let lent = LOANS.reduce((a,x)=>a+Number(x.total||0),0);
+  let paid = LOANS.reduce((a,x)=>a+Number(x.paid||0),0);
+  document.getElementById('sLent').innerText = lent.toLocaleString();
+  document.getElementById('sPaid').innerText = paid.toLocaleString();
+  document.getElementById('sBal').innerText = (lent-paid).toLocaleString();
+  document.getElementById('sClients').innerText = CLIENTS.length;
+  let rc = document.getElementById('recentLoans');
+  rc.innerHTML = LOANS.slice(0,5).map(x=>`<div>${x.client_name} - ${Number(x.total).toLocaleString()} - Bal ${Number(x.balance).toLocaleString()}</div>`).join('') || 'No loans yet';
+  let lc = document.getElementById('lClient');
+  lc.innerHTML = CLIENTS.map(x=>`<option value="${x.id}">${x.name} - ${x.phone}</option>`).join('');
+  let pl = document.getElementById('pLoan');
+  pl.innerHTML = LOANS.map(x=>`<option value="${x.id}">${x.client_name} - Bal ${Number(x.balance).toLocaleString()}</option>`).join('');
+}
+
 async function loadLic(){
   try{
-    let r=await api({action:"get_license"});
+    let r = await api({action:"get_license"});
     if(r.ok){
-      document.getElementById('licMid').innerText=r.machine_id||'...';
-      let txt=r.status==='licensed'?'✅ Licensed Forever':r.status==='tampered'?'🔒 Locked - Date Tampered':r.status==='expired'?'⏰ Trial Expired':'Trial - '+r.days_left+' days left';
-      document.getElementById('licInfo').innerText=txt;
-      document.getElementById('lic').innerText=r.status==='licensed'?'✅ Licensed Forever':txt;
+      document.getElementById('licMid').innerText = r.machine_id || '...';
+      let txt = r.status==='licensed' ? '✅ Licensed Forever' : r.status==='tampered' ? '🔒 Locked - Date Tampered' : r.status==='expired' ? '⏰ Trial Expired' : 'Trial - '+r.days_left+' days left';
+      document.getElementById('licInfo').innerText = txt;
+      document.getElementById('lic').innerText = r.status==='licensed' ? '✅ Licensed Forever' : txt;
     }
   }catch(e){}
 }
+
 async function activateLic(){
-  let k=document.getElementById('licKey').value;
+  let k = document.getElementById('licKey').value;
   if(!k) return alert('Enter key');
-  let r=await api({action:"activate_license",key:k});
-  alert(r.ok?'ABRA Activated Forever! Thank you.':'Wrong Key - check Machine ID');
+  let r = await api({action:"activate_license", key:k});
+  alert(r.ok ? 'ABRA Activated Forever! Thank you.' : 'Wrong Key - check Machine ID');
   loadLic();
 }
-function renderClients(){let q=(document.getElementById('searchClient').value||'').toLowerCase();let f=CLIENTS.filter(x=>(x.name||'').toLowerCase().includes(q));document.getElementById('clientTable').innerHTML=f.map(x=>`<tr><td>${x.name}</td><td>${x.phone||''}</td><td>${x.location||''}</td><td>${x.business||''}</td><td><button onclick="giveTo(${x.id})">Give Loan</button></td></tr>`).join('')}
-function giveTo(id){document.getElementById('lClient').value=id;show('loans',document.querySelectorAll('.tabs button')[2])}function calcLoan(){let p=Number(document.getElementById('lPrincipal').value||0);let r=Number(document.getElementById('lInterest').value||0);let intr=p*r/100;document.getElementById('calcInt').innerText=intr.toLocaleString();document.getElementById('calcTotal').innerText=(p+intr).toLocaleString()}
-function renderLoans(){document.getElementById('loanTable').innerHTML=LOANS.map(x=>`<tr><td>${x.client_name}</td><td>${Number(x.principal).toLocaleString()}</td><td>${Number(x.total).toLocaleString()}</td><td>${Number(x.paid).toLocaleString()}</td><td>${Number(x.balance).toLocaleString()}</td><td>${x.plan}</td><td><button onclick="quickPay(${x.id},'${x.client_name}')">Pay</button></td></tr>`).join('')}
-function renderCash(){document.getElementById('cashTable').innerHTML=CASH.map(x=>`<tr><td>${x.time||''}</td><td>${x.type}</td><td>${x.client||''}</td><td>${x.method||''}</td><td>${Number(x.amount).toLocaleString()}</td><td>${x.by_staff||''}</td></tr>`).join('')}
-async function saveClient(){let c={name:val('cName'),phone:val('cPhone'),idNo:val('cId'),location:val('cLoc'),business:val('cBiz'),guarantor:val('cGuar'),gPhone:val('cGPhone'),nextKin:val('cNext'),notes:val('cNotes')};if(!c.name||!c.phone)return alert('Name + Phone required');let r=await api({action:"save_client",client:c});if(r.ok){alert('Client saved!');loadAll()}else alert(r.error)}
-function val(id){return document.getElementById(id).value}
-async function saveLoan(){let cid=document.getElementById('lClient').value;let cl=CLIENTS.find(x=>x.id==cid);if(!cl)return alert('Add client first');let p=Number(val('lPrincipal'));let intr=p*Number(val('lInterest'))/100;let total=p+intr;let loan={clientId:cid,clientName:cl.name,principal:p,interest:intr,total:total,paid:0,balance:total,plan:val('lPlan'),duration:val('lDuration'),penalty:val('lPenalty'),collateral:val('lCollateral'),date:val('lDate')||new Date().toISOString().slice(0,10),dueDate:val('lDue')||new Date().toISOString().slice(0,10),receiptNo:'ABRA-'+Date.now()};let r=await api({action:"save_loan",loan:loan});if(r.ok){alert('Loan given! Receipt: '+loan.receiptNo);window.print();loadAll()}else alert(r.error)}
-async function addPayment(){let lid=document.getElementById('pLoan').value;let ln=LOANS.find(x=>x.id==lid);if(!ln)return alert('No loan');let pay={loanId:lid,client:ln.client_name,amount:Number(val('pAmount')),method:val('pMethod'),byStaff:val('pStaff'),note:val('pNote'),time:new Date().toLocaleString()};let r=await api({action:"add_payment",payment:pay});if(r.ok){alert('Payment recorded');loadAll()}else alert(r.error)}
-function quickPay(id,name){document.getElementById('pLoan').value=id;show('cash',document.querySelectorAll('.tabs button')[3])}
-async function saveSettings(){let s={name:val('bizName'),phone:val('bizPhone'),location:val('bizLoc'),currency:val('bizCurr')};let r=await api({action:"save_settings",settings:s});alert(r.ok?'Settings saved':'Error')}
-async function downloadTemplate(){let path=prompt("Where to save? e.g. C:\\Users\\You\\Desktop\\ABRA_Template.xlsx");if(!path)return;let r=await api({action:"export_template",path:path});alert(r.ok?"Template saved! Fill it then Import.":"Error: "+r.error)}
-async function importExcel(){let path=prompt("Full path of Excel file e.g. C:\\Users\\You\\Desktop\\Clients.xlsx");if(!path)return;let r=await api({action:"import_excel",path:path});alert(r.ok?"Imported: "+r.imported+" | Skipped: "+r.skipped:"Error: "+r.error);loadAll()}
-async function exportExcel(){let path=prompt("Where to save export? e.g. C:\\Users\\You\\Desktop\\ABRA_Export.xlsx");if(!path)return;let r=await api({action:"export_excel",path:path});alert(r.ok?"Exported to "+r.path:"Error: "+r.error)}
-document.getElementById('lDate').value=new Date().toISOString().slice(0,10);
-window.onload=()=>{if(window.abra)loadAll();else setTimeout(()=>loadAll(),500)};
-</script></body></html>
+
+function renderClients(){
+  let q = (document.getElementById('searchClient').value||'').toLowerCase();
+  let f = CLIENTS.filter(x=>(x.name||'').toLowerCase().includes(q));
+  document.getElementById('clientTable').innerHTML = f.map(x=>`<tr><td>${x.name}</td><td>${x.phone||''}</td><td>${x.location||''}</td><td>${x.business||''}</td><td><button onclick="giveTo(${x.id})">Give Loan</button></td></tr>`).join('');
+}
+
+function giveTo(id){
+  document.getElementById('lClient').value = id;
+  show('loans', document.querySelectorAll('.tabs button')[2]);
+}
+
+function calcLoan(){
+  let p = Number(document.getElementById('lPrincipal').value||0);
+  let r = Number(document.getElementById('lInterest').value||0);
+  let intr = p*r/100;
+  document.getElementById('calcInt').innerText = intr.toLocaleString();
+  document.getElementById('calcTotal').innerText = (p+intr).toLocaleString();
+}
+
+function renderLoans(){
+  document.getElementById('loanTable').innerHTML = LOANS.map(x=>`<tr><td>${x.client_name}</td><td>${Number(x.principal).toLocaleString()}</td><td>${Number(x.total).toLocaleString()}</td><td>${Number(x.paid).toLocaleString()}</td><td>${Number(x.balance).toLocaleString()}</td><td>${x.plan}</td><td><button onclick="quickPay(${x.id},'${x.client_name}')">Pay</button></td></tr>`).join('');
+}
+
+function renderCash(){
+  document.getElementById('cashTable').innerHTML = CASH.map(x=>`<tr><td>${x.time||''}</td><td>${x.type}</td><td>${x.client||''}</td><td>${x.method||''}</td><td>${Number(x.amount).toLocaleString()}</td><td>${x.by_staff||''}</td></tr>`).join('');
+}
+
+async function saveClient(){
+  let c = {name:val('cName'),phone:val('cPhone'),idNo:val('cId'),location:val('cLoc'),business:val('cBiz'),guarantor:val('cGuar'),gPhone:val('cGPhone'),nextKin:val('cNext'),notes:val('cNotes')};
+  if(!c.name||!c.phone) return alert('Name + Phone required');
+  let r = await api({action:"save_client", client:c});
+  if(r.ok){ alert('Client saved!'); loadAll(); } else alert(r.error);
+}
+
+function val(id){ return document.getElementById(id).value; }
+
+async function saveLoan(){
+  let cid = document.getElementById('lClient').value;
+  let cl = CLIENTS.find(x=>x.id==cid);
+  if(!cl) return alert('Add client first');
+  let p = Number(val('lPrincipal'));
+  let intr = p*Number(val('lInterest'))/100;
+  let total = p+intr;
+  let loan = {clientId:cid,clientName:cl.name,principal:p,interest:intr,total:total,paid:0,balance:total,plan:val('lPlan'),duration:val('lDuration'),penalty:val('lPenalty'),collateral:val('lCollateral'),date:val('lDate')||new Date().toISOString().slice(0,10),dueDate:val('lDue')||new Date().toISOString().slice(0,10),receiptNo:'ABRA-'+Date.now()};
+  let r = await api({action:"save_loan", loan:loan});
+  if(r.ok){ alert('Loan given! Receipt: '+loan.receiptNo); window.print(); loadAll(); } else alert(r.error);
+}
+
+async function addPayment(){
+  let lid = document.getElementById('pLoan').value;
+  let ln = LOANS.find(x=>x.id==lid);
+  if(!ln) return alert('No loan');
+  let pay = {loanId:lid,client:ln.client_name,amount:Number(val('pAmount')),method:val('pMethod'),byStaff:val('pStaff'),note:val('pNote'),time:new Date().toLocaleString()};
+  let r = await api({action:"add_payment", payment:pay});
+  if(r.ok){ alert('Payment recorded'); loadAll(); } else alert(r.error);
+}
+
+function quickPay(id,name){
+  document.getElementById('pLoan').value = id;
+  show('cash', document.querySelectorAll('.tabs button')[3]);
+}
+
+async function saveSettings(){
+  let s = {bizName:val('bizName'),phone:val('bizPhone'),location:val('bizLoc'),currency:val('bizCurr')};
+  let r = await api({action:"save_settings", settings:s});
+  alert(r.ok ? 'Settings saved' : 'Error: '+r.error);
+}
+
+async function downloadTemplate(){
+  let r = await api({action:"export_template"});
+  if(r.cancelled) return;
+  alert(r.ok ? "Template saved to:\n"+r.path : "Error: "+r.error);
+}
+
+async function importExcel(){
+  let r = await api({action:"import_excel"});
+  if(r.cancelled) return;
+  alert(r.ok ? "Imported: "+r.imported+" | Skipped: "+r.skipped : "Error: "+r.error);
+  loadAll();
+}
+
+async function exportExcel(){
+  let r = await api({action:"export_excel"});
+  if(r.cancelled) return;
+  alert(r.ok ? "Exported to:\n"+r.path : "Error: "+r.error);
+}
+
+async function backupDatabase(){
+  let r = await api({action:"backup_db"});
+  if(r.cancelled) return;
+  alert(r.ok ? "Database backed up safely to:\n"+r.path : "Error: "+r.error);
+}
+
+document.getElementById('lDate').value = new Date().toISOString().slice(0,10);
+
+window.addEventListener("DOMContentLoaded", function(){
+  if(typeof qt !== "undefined" && qt.webChannelTransport){
+    new QWebChannel(qt.webChannelTransport, function(channel){
+      window.abra = channel.objects.abra;
+      loadAll();
+    });
+  }
+});
+</script>
+</body>
+      </html>
+  
