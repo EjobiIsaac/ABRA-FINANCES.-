@@ -1,31 +1,35 @@
-# --- ABRA - Never push these to GitHub ---
-
-# Your private key maker - ONLY on your PC
+# --- SECURITY & LICENSING (NEVER UPLOAD) ---
+abra/_secret.py
 keygen.py
-my_secret.txt
-secret.txt
-*.key
-
-# Customer data - never push
-ABRA_DATA/
-Documents/ABRA/
-*.db
-*.sqlite
-*.sqlite3
-backups/
+*keygen*
 license.json
 .seal.dat
 
-# Python junk
-__pycache__/
-*.pyc
-*.pyo
+# --- DATABASES & CLIENT TEST DATA ---
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.xlsx
+!ABRA_Clients_Template.xlsx
+
+# --- PYINSTALLER & INNO SETUP BUILD ARTIFACTS ---
 build/
 dist/
+Output/
 *.spec
-venv/
-.env
 
-# OS junk
+# --- PYTHON CACHE & VIRTUAL ENVIRONMENTS ---
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# --- OS & EDITOR JUNK ---
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
