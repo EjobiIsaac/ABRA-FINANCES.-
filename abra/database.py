@@ -2,11 +2,15 @@ import sqlite3
 import json
 from abra.config import DB_PATH, ensure_dirs
 
+
 def get_db():
     ensure_dirs()
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA foreign_keys=ON;")
     return conn
+
 
 def init_db():
     conn = get_db()
@@ -42,15 +46,28 @@ def init_db():
         key TEXT PRIMARY KEY, value TEXT
     )""")
 
-    cur.execute("INSERT OR IGNORE INTO settings VALUES (?,?)",
+    cur.execute(
+        "INSERT OR IGNORE INTO settings VALUES (?,?)",
         ("biz", json.dumps({
             "bizName": "ABRA FINANCES",
             "phone": "0770 000 000",
             "location": "Kampala, Uganda",
-            "rate": 20, "penalty": 5,
+            "rate": 20,
+            "penalty": 5,
             "footer": "Thank you for choosing ABRA FINANCES - Pay on time, borrow more!",
             "pin": "1234"
-        })))
+        }))
+    )
 
     conn.commit()
     conn.close()
+
+
+def backup_db(dest_path):
+    src = get_db()
+    dst = sqlite3.connect(str(dest_path))
+    with dst:
+        src.backup(dst)
+    dst.close()
+    src.close()
+    
