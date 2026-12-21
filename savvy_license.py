@@ -70,7 +70,7 @@ def _write_seal(d):
         SEAL_FILE.write_text(d.isoformat())
     except Exception:
         pass
-        def check_license():
+def check_license():
     _ensure_dirs()
     today = datetime.date.today()
     mid = get_machine_id()
